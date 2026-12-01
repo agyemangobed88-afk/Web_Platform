@@ -1,0 +1,238 @@
+{
+  "test_rows": 11,
+  "metrics": [
+    {
+      "model": "rules",
+      "horizon": "1",
+      "n": 11,
+      "MAE": 1.7211395963,
+      "RMSE": 2.6709422572,
+      "MASE": 0.4203340053,
+      "bias": -1.3209349118,
+      "under_staffed_share": 0.4545454545,
+      "mean_shortfall_devs": 1.3649782215,
+      "mean_surplus_devs": 0.5820854687
+    },
+    {
+      "model": "persistence",
+      "horizon": "1",
+      "n": 11,
+      "MAE": 2.3163267518,
+      "RMSE": 2.9918059482,
+      "MASE": 0.5656896763,
+      "bias": -1.2865291893,
+      "under_staffed_share": 0.5454545455,
+      "mean_shortfall_devs": 1.4844507051,
+      "mean_surplus_devs": 0.7924670433
+    },
+    {
+      "model": "train_mean",
+      "horizon": "1",
+      "n": 11,
+      "MAE": 9.2315673516,
+      "RMSE": 9.9112901877,
+      "MASE": 2.2545188596,
+      "bias": -9.2315673516,
+      "under_staffed_share": 1.0,
+      "mean_shortfall_devs": 8.3283472982,
+      "mean_surplus_devs": 0.0
+    },
+    {
+      "model": "lstm",
+      "horizon": "1",
+      "n": 11,
+      "MAE": 9.5463523436,
+      "RMSE": 10.2023368254,
+      "MASE": 2.3313951553,
+      "bias": -9.5463523436,
+      "under_staffed_share": 1.0,
+      "mean_shortfall_devs": 9.3283472982,
+      "mean_surplus_devs": 0.0
+    },
+    {
+      "model": "rules",
+      "horizon": "2",
+      "n": 11,
+      "MAE": 3.5305684396,
+      "RMSE": 5.8317283517,
+      "MASE": 0.9328923032,
+      "bias": -0.3068380811,
+      "under_staffed_share": 0.4545454545,
+      "mean_shortfall_devs": 1.5784409392,
+      "mean_surplus_devs": 1.9868218385
+    },
+    {
+      "model": "persistence",
+      "horizon": "2",
+      "n": 11,
+      "MAE": 3.6460691914,
+      "RMSE": 6.0068521203,
+      "MASE": 0.9634114007,
+      "bias": -0.7316191736,
+      "under_staffed_share": 0.4545454545,
+      "mean_shortfall_devs": 1.903656851,
+      "mean_surplus_devs": 1.7665832049
+    },
+    {
+      "model": "lstm",
+      "horizon": "2",
+      "n": 11,
+      "MAE": 9.2461955603,
+      "RMSE": 9.8404432943,
+      "MASE": 2.4431489772,
+      "bias": -8.5881414553,
+      "under_staffed_share": 0.9090909091,
+      "mean_shortfall_devs": 8.2930079896,
+      "mean_surplus_devs": 0.3377525253
+    },
+    {
+      "model": "train_mean",
+      "horizon": "2",
+      "n": 11,
+      "MAE": 9.324349803,
+      "RMSE": 9.9054111145,
+      "MASE": 2.4637998986,
+      "bias": -8.6211575235,
+      "under_staffed_share": 0.9090909091,
+      "mean_shortfall_devs": 8.2020988987,
+      "mean_surplus_devs": 0.4286616162
+    },
+    {
+      "model": "rules",
+      "horizon": "3",
+      "n": 11,
+      "MAE": 5.1151487877,
+      "RMSE": 7.6732526847,
+      "MASE": 1.3768656466,
+      "bias": 0.7655189245,
+      "under_staffed_share": 0.4545454545,
+      "mean_shortfall_devs": 1.8862643002,
+      "mean_surplus_devs": 3.3144080454
+    },
+    {
+      "model": "persistence",
+      "horizon": "3",
+      "n": 11,
+      "MAE": 5.8652513127,
+      "RMSE": 8.1566860025,
+      "MASE": 1.5787738297,
+      "bias": 0.0154163995,
+      "under_staffed_share": 0.6363636364,
+      "mean_shortfall_devs": 2.579754722,
+      "mean_surplus_devs": 3.1897166489
+    },
+    {
+      "model": "train_mean",
+      "horizon": "3",
+      "n": 11,
+      "MAE": 9.327507202,
+      "RMSE": 9.9027457565,
+      "MASE": 2.5107234936,
+      "bias": -7.8666309755,
+      "under_staffed_share": 0.8181818182,
+      "mean_shortfall_devs": 7.9096087801,
+      "mean_surplus_devs": 0.8832070707
+    },
+    {
+      "model": "lstm",
+      "horizon": "3",
+      "n": 11,
+      "MAE": 9.3938360145,
+      "RMSE": 9.9741931966,
+      "MASE": 2.528577493,
+      "bias": -7.9591364185,
+      "under_staffed_share": 0.8181818182,
+      "mean_shortfall_devs": 8.0914269619,
+      "mean_surplus_devs": 0.8832070707
+    },
+    {
+      "model": "rules",
+      "horizon": "all",
+      "n": 33,
+      "MAE": 3.4556189412,
+      "RMSE": 5.7741318214,
+      "MASE": 0.8941336962,
+      "bias": -0.2874180228,
+      "under_staffed_share": 0.4545454545,
+      "mean_shortfall_devs": 1.609894487,
+      "mean_surplus_devs": 1.9611051175
+    },
+    {
+      "model": "persistence",
+      "horizon": "all",
+      "n": 33,
+      "MAE": 3.9425490853,
+      "RMSE": 6.0982156343,
+      "MASE": 1.0201257852,
+      "bias": -0.6675773211,
+      "under_staffed_share": 0.5454545455,
+      "mean_shortfall_devs": 1.989287426,
+      "mean_surplus_devs": 1.9162556324
+    },
+    {
+      "model": "train_mean",
+      "horizon": "all",
+      "n": 33,
+      "MAE": 9.2944747855,
+      "RMSE": 9.906482996,
+      "MASE": 2.4049246271,
+      "bias": -8.5731186169,
+      "under_staffed_share": 0.9090909091,
+      "mean_shortfall_devs": 8.1466849923,
+      "mean_surplus_devs": 0.4372895623
+    },
+    {
+      "model": "lstm",
+      "horizon": "all",
+      "n": 33,
+      "MAE": 9.3954613061,
+      "RMSE": 10.0067732203,
+      "MASE": 2.4310546642,
+      "bias": -8.6978767391,
+      "under_staffed_share": 0.9090909091,
+      "mean_shortfall_devs": 8.5709274166,
+      "mean_surplus_devs": 0.406986532
+    }
+  ],
+  "tests": {
+    "rules_vs_lstm": {
+      "model_a": "rules",
+      "model_b": "lstm",
+      "n_sprints": 11,
+      "mean_abs_error_diff_a_minus_b": -5.939842364911983,
+      "wilcoxon_p": 0.0068359375,
+      "ci95_low": -10.522529931561712,
+      "ci95_high": -3.902822302286692,
+      "b_significantly_better": false,
+      "a_significantly_better": true
+    },
+    "rules_vs_persistence": {
+      "model_a": "rules",
+      "model_b": "persistence",
+      "n_sprints": 11,
+      "mean_abs_error_diff_a_minus_b": -0.48693014407764146,
+      "wilcoxon_p": 0.375,
+      "ci95_low": -0.7425117517656982,
+      "ci95_high": 0.19921370062128518,
+      "b_significantly_better": false,
+      "a_significantly_better": false
+    },
+    "lstm_vs_persistence": {
+      "model_a": "lstm",
+      "model_b": "persistence",
+      "n_sprints": 11,
+      "mean_abs_error_diff_a_minus_b": 5.452912220834342,
+      "wilcoxon_p": 0.0068359375,
+      "ci95_low": 3.6950355747616683,
+      "ci95_high": 9.895117001145657,
+      "b_significantly_better": true,
+      "a_significantly_better": false
+    }
+  },
+  "verdict": "Rule-based engine has significantly lower error than the LSTM (95% CI of MAE gap excludes 0).",
+  "caveats": [
+    "Small test set; results are indicative, not conclusive.",
+    "Defect-to-sprint linkage is an assumption because kc1 has no dates.",
+    "Demand is capped at an outlier ceiling learned on the training period."
+  ]
+}

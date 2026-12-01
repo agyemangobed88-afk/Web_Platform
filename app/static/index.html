@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Resource Planning Platform</title>
+<!-- Visual effects adapted from Vengeance UI (MIT, (c) Ashutosh / VengeanceUI) and ported to plain CSS/JS. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#05070d;--bg2:#0a0f1c;--panel:rgba(255,255,255,.04);--edge:rgba(255,255,255,.10);--ink:#eef3ff;--mute:#8d9ab3;
+ --lime:#b6ff3c;--cyan:#38e1ff;--violet:#a66bff;--pink:#ff4fb0;--amber:#ffb547;--bad:#ff5d6c;--ok:#4dffa6;
+ --disp:"Space Grotesk",system-ui,sans-serif;--body:Inter,system-ui,sans-serif;--mono:"JetBrains Mono",monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+html,body{overflow-x:clip}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--body)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.35;
+ background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:48px 48px;
+ mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+a{color:inherit}.wrap{max-width:1180px;margin:0 auto;padding:0 20px;position:relative;z-index:1}
+section{padding:96px 0 40px;position:relative;overflow-x:clip}
+.eyebrow{font:600 12px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--lime);display:inline-flex;gap:8px;align-items:center}
+.eyebrow::before{content:"";width:22px;height:1px;background:currentColor}
+h2.big{font:700 clamp(30px,4.4vw,54px)/1.05 var(--disp);margin:14px 0 12px;letter-spacing:-.02em}
+.lede{color:var(--mute);max-width:640px;margin:0 0 34px}
+.mono{font-family:var(--mono)}.mute{color:var(--mute)}
+
+/* ---------- Spotlight navbar ---------- */
+nav.spot{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:50;display:flex;gap:2px;padding:6px;border-radius:999px;
+ background:rgba(10,14,26,.6);backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);
+ border:1px solid var(--edge);box-shadow:0 10px 40px rgba(0,0,0,.5);overflow:hidden;max-width:calc(100vw - 24px)}
+nav.spot a{position:relative;z-index:2;text-decoration:none;font:500 13px var(--body);color:var(--mute);padding:8px 14px;border-radius:999px;white-space:nowrap;transition:color .25s}
+nav.spot a.on,nav.spot a:hover{color:var(--ink)}
+nav.spot .light{position:absolute;z-index:1;top:6px;height:calc(100% - 12px);border-radius:999px;background:rgba(255,255,255,.08);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 0 24px rgba(182,255,60,.25);transition:left .35s cubic-bezier(.2,.8,.2,1),width .35s cubic-bezier(.2,.8,.2,1)}
+nav.spot .light::after{content:"";position:absolute;left:20%;right:20%;top:-6px;height:2px;background:var(--lime);border-radius:2px;box-shadow:0 0 12px var(--lime)}
+@media(max-width:760px){nav.spot a.hide-sm{display:none}}
+
+/* ---------- Aurora hero (ported from AuroraHero) ---------- */
+.hero{min-height:100vh;display:flex;align-items:center;padding:120px 0 60px;overflow:clip;position:relative}
+.aurora{position:absolute;inset:0;--stripe:#05070d;
+ --stripes:repeating-linear-gradient(100deg,var(--stripe) 0%,var(--stripe) 7%,transparent 10%,transparent 12%,var(--stripe) 16%);
+ --rainbow:repeating-linear-gradient(100deg,#38e1ff 10%,#a66bff 15%,#38e1ff 20%,#b6ff3c 25%,#38e1ff 30%);
+ background-image:var(--stripes),var(--rainbow);background-size:300%,200%;background-position:50% 50%,50% 50%;
+ filter:blur(12px) opacity(55%) saturate(180%);
+ mask-image:radial-gradient(ellipse at 80% 0%,#000 30%,transparent 70%);-webkit-mask-image:radial-gradient(ellipse at 80% 0%,#000 30%,transparent 70%)}
+.aurora::after{content:"";position:absolute;inset:0;background-image:var(--stripes),var(--rainbow);background-size:200%,100%;
+ animation:smoothBg 60s linear infinite;background-attachment:fixed;mix-blend-mode:difference}
+@keyframes smoothBg{from{background-position:50% 50%,50% 50%}to{background-position:350% 50%,350% 50%}}
+.orb{position:absolute;border-radius:50%;filter:blur(70px);opacity:.45;pointer-events:none;animation:float 14s ease-in-out infinite}
+@keyframes float{50%{transform:translate(30px,-40px) scale(1.1)}}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;width:100%}
+@media(max-width:920px){.hero-grid{grid-template-columns:1fr}}
+.hero h1{font:700 clamp(38px,5.6vw,80px)/.98 var(--disp);letter-spacing:-.035em;margin:18px 0 10px}
+.hero h1 .thin{font-weight:400;color:var(--mute)}
+/* Morph text (ported from MorphText: SVG threshold filter + blur cross-fade) */
+.morph{position:relative;display:block;height:1.05em;filter:url(#threshold);color:var(--lime)}
+.morph span{position:absolute;left:0;top:0;white-space:nowrap;opacity:0;filter:blur(14px);transition:opacity .9s ease,filter .9s ease}
+.morph span.on{opacity:1;filter:blur(0)}
+.hero p.sub{font-size:18px;color:var(--mute);max-width:560px;margin:18px 0 30px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+/* Radial glow button */
+.btn{position:relative;display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border-radius:12px;font:600 14px var(--body);text-decoration:none;cursor:pointer;border:1px solid var(--edge);color:var(--ink);background:rgba(255,255,255,.04);overflow:hidden;transition:transform .2s,border-color .2s}
+.btn:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.25)}
+.btn.glow{background:var(--lime);color:#071000;border-color:transparent;box-shadow:0 0 0 1px rgba(182,255,60,.4),0 10px 40px -8px rgba(182,255,60,.7)}
+.btn::after{content:"";position:absolute;width:160px;height:160px;left:var(--mx,50%);top:var(--my,50%);transform:translate(-50%,-50%);
+ background:radial-gradient(circle,rgba(255,255,255,.55),transparent 60%);opacity:0;transition:opacity .25s;pointer-events:none}
+.btn:hover::after{opacity:.5}
+/* Live console card in hero */
+.console{position:relative;border-radius:22px;padding:22px;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));
+ border:1px solid var(--edge);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 30px 80px -20px rgba(0,0,0,.8);transform:perspective(1000px) rotateY(-8deg) rotateX(4deg);transition:transform .6s}
+.console:hover{transform:perspective(1000px) rotateY(0) rotateX(0)}
+.console .top{display:flex;gap:6px;margin-bottom:14px}.console .top i{width:10px;height:10px;border-radius:50%;background:#333;display:block}
+.console .top i:nth-child(1){background:#ff5f57}.console .top i:nth-child(2){background:#febc2e}.console .top i:nth-child(3){background:#28c840}
+.console .ttl{font:600 11px var(--mono);letter-spacing:.14em;color:var(--mute);text-transform:uppercase}
+.console .bigN{font:700 72px/1 var(--disp);letter-spacing:-.04em;margin:6px 0}
+.console .row{display:flex;justify-content:space-between;padding:9px 0;border-top:1px dashed var(--edge);font-size:13px}
+.blink{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);margin-right:6px;animation:bl 1.6s infinite}
+@keyframes bl{50%{opacity:.3}}
+
+/* ---------- Stats strip ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--edge);border-radius:20px;overflow:hidden;background:var(--panel)}
+.stats div{padding:26px 22px;border-right:1px solid var(--edge)}.stats div:last-child{border:0}
+.stats b{display:block;font:700 clamp(28px,4vw,46px)/1 var(--disp);letter-spacing:-.03em;background:linear-gradient(90deg,var(--ink),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stats span{font-size:13px;color:var(--mute)}
+@media(max-width:760px){.stats{grid-template-columns:1fr 1fr}.stats div:nth-child(2){border-right:0}.stats div:nth-child(-n+2){border-bottom:1px solid var(--edge)}}
+
+/* ---------- Glow border card (ported from GlowBorderCard; conic border defined here) ---------- */
+@property --ang{syntax:"<angle>";initial-value:0deg;inherits:false}
+.glowc{position:relative;border-radius:22px;padding:1px;background:conic-gradient(from var(--ang),transparent 0 60%,var(--c1,#38e1ff),var(--c2,#b6ff3c),transparent 90%);animation:spin 6s linear infinite}
+.glowc>.in{border-radius:21px;background:linear-gradient(170deg,#0d1424,#080b14);padding:22px;height:100%;position:relative;overflow:hidden}
+@keyframes spin{to{--ang:360deg}}
+.horizons{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media(max-width:860px){.horizons{grid-template-columns:1fr}}
+.hz .lbl{font:600 11px var(--mono);letter-spacing:.16em;color:var(--mute);text-transform:uppercase}
+.hz .duo{display:flex;gap:18px;margin:14px 0 6px}
+.hz .duo div{flex:1}.hz .duo b{font:700 52px/1 var(--disp);letter-spacing:-.04em;display:block}
+.hz .duo small{font:500 12px var(--mono);color:var(--mute)}
+.hz .rules b{color:var(--lime)}.hz .lstm b{color:var(--violet)}
+.people{display:flex;flex-wrap:wrap;gap:4px;margin:14px 0 8px}
+.people i{width:14px;height:20px;border-radius:7px 7px 4px 4px;background:rgba(255,255,255,.12);position:relative;transition:background .4s}
+.people i::before{content:"";position:absolute;left:3px;top:-7px;width:8px;height:8px;border-radius:50%;background:inherit}
+.people i.need{background:var(--lime);box-shadow:0 0 8px rgba(182,255,60,.6)}
+.chip{display:inline-block;font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:999px;border:1px solid}
+.chip.ok{color:var(--ok);border-color:rgba(77,255,166,.4);background:rgba(77,255,166,.08)}
+.chip.overstaffed{color:var(--amber);border-color:rgba(255,181,71,.4);background:rgba(255,181,71,.08)}
+.chip.understaffed{color:var(--bad);border-color:rgba(255,93,108,.4);background:rgba(255,93,108,.08)}
+.recline{margin:22px 0 0;padding:16px 20px;border-radius:14px;border:1px solid var(--edge);background:var(--panel);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+
+/* ---------- Panels ---------- */
+.panel{border-radius:22px;border:1px solid var(--edge);background:linear-gradient(170deg,rgba(255,255,255,.05),rgba(255,255,255,.015));padding:22px;position:relative;overflow:hidden}
+.chartbox{position:relative;height:380px}
+canvas{width:100%;height:100%;display:block}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-bottom:10px}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+#tip{position:absolute;pointer-events:none;padding:10px 12px;border-radius:10px;background:rgba(8,12,22,.92);border:1px solid var(--edge);font-size:12px;opacity:0;transition:opacity .15s;white-space:nowrap;z-index:3}
+
+/* ---------- Model duel ---------- */
+.duel{display:grid;grid-template-columns:1fr auto 1fr;gap:20px;align-items:stretch}
+@media(max-width:860px){.duel{grid-template-columns:1fr}}
+.fighter h3{font:700 26px var(--disp);margin:0 0 4px}
+.fighter.r h3{color:var(--lime)}.fighter.l h3{color:var(--violet)}
+.vs{display:flex;align-items:center;justify-content:center;font:700 44px var(--disp);color:var(--mute);text-shadow:0 0 30px rgba(255,255,255,.2)}
+.bar{margin:14px 0}.bar .t{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.bar .tr{height:8px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:6px}
+.bar .tr i{display:block;height:100%;width:0;border-radius:6px;transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+.r .bar i{background:linear-gradient(90deg,#6bdc00,var(--lime))}.l .bar i{background:linear-gradient(90deg,#6a3dff,var(--violet))}
+.crown{position:absolute;top:16px;right:16px;font:600 11px var(--mono);padding:5px 10px;border-radius:999px;background:var(--lime);color:#071000;letter-spacing:.1em}
+.verdict{margin-top:18px;padding:18px 20px;border-radius:16px;background:rgba(182,255,60,.06);border:1px solid rgba(182,255,60,.25)}
+.verdict b{color:var(--lime)}
+.caveats{margin:10px 0 0;padding-left:18px;color:var(--mute);font-size:13px}
+.hset{display:flex;gap:6px;margin-bottom:6px}.hset button{font:600 12px var(--mono);padding:6px 12px;border-radius:8px;border:1px solid var(--edge);background:transparent;color:var(--mute);cursor:pointer}
+.hset button.on{background:rgba(255,255,255,.08);color:var(--ink)}
+
+/* ---------- Bento pipeline (AgentBentoGrid + HighlightGrid feel) ---------- */
+.bento{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:170px;gap:14px;position:relative}
+.bento .tile{position:relative;border-radius:20px;border:1px solid var(--edge);background:var(--panel);padding:20px;overflow:hidden;transition:transform .35s,border-color .35s}
+.bento .tile:hover{transform:translateY(-4px);border-color:var(--acc)}
+.bento .tile::before{content:"";position:absolute;inset:0;background:radial-gradient(400px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--acc) 22%,transparent),transparent 45%);opacity:0;transition:opacity .3s}
+.bento .tile:hover::before{opacity:1}
+.bento .n{font:700 64px/1 var(--disp);color:transparent;-webkit-text-stroke:1px var(--acc);opacity:.7;position:absolute;right:18px;bottom:8px}
+.bento h4{font:700 20px var(--disp);margin:6px 0 6px;position:relative}.bento p{margin:0;color:var(--mute);font-size:13px;position:relative;max-width:90%}
+.bento .who{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--acc);position:relative}
+.t1{grid-column:span 3;grid-row:span 2}.t2{grid-column:span 3}.t3{grid-column:span 3}.t4{grid-column:span 2}.t5{grid-column:span 2}.t6{grid-column:span 2}
+@media(max-width:860px){.bento{grid-template-columns:1fr;grid-auto-rows:auto}.bento .tile{grid-column:auto!important;grid-row:auto!important;min-height:150px}}
+.flow{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;position:relative}
+.flow span{font:500 12px var(--mono);padding:6px 10px;border-radius:8px;border:1px solid var(--edge);background:rgba(0,0,0,.25)}
+.formula{font:600 15px var(--mono);margin-top:16px;padding:14px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid var(--edge);position:relative;color:var(--cyan)}
+
+/* ---------- What-if ---------- */
+.wi{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media(max-width:860px){.wi{grid-template-columns:1fr}}
+.sl{margin:0 0 20px}.sl .t{display:flex;justify-content:space-between;font-size:13px}.sl .t b{font-family:var(--mono);color:var(--cyan)}
+input[type=range]{width:100%;appearance:none;-webkit-appearance:none;height:6px;border-radius:6px;background:rgba(255,255,255,.1);margin-top:10px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 5px rgba(182,255,60,.18),0 0 18px var(--lime);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:var(--lime);cursor:pointer}
+.out .bigN{font:700 110px/1 var(--disp);letter-spacing:-.05em;background:linear-gradient(180deg,#fff,var(--lime));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ---------- Team glass carousel ---------- */
+.stage{perspective:1400px;height:440px;position:relative}
+.tc{position:absolute;left:50%;top:20px;width:250px;height:380px;margin-left:-125px;border-radius:24px;cursor:pointer;
+ transition:transform .65s cubic-bezier(.2,.8,.2,1),opacity .45s,filter .45s;transform-style:preserve-3d;
+ background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.18);
+ box-shadow:0 30px 70px -10px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.25);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);overflow:hidden}
+.tc::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.22) 45%,transparent 58%);transform:translateX(-100%);transition:transform .9s;pointer-events:none;z-index:2}
+.tc.on::before{transform:translateX(100%)}
+.tc.on{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 0 60px -10px var(--c),0 30px 70px -10px rgba(0,0,0,.8)}
+.tc .ph{height:230px;margin:12px;border-radius:16px;display:flex;align-items:center;justify-content:center;font:700 64px var(--disp);color:#05070d;overflow:hidden;position:relative;background:radial-gradient(circle at 30% 20%,#fff6,transparent 50%),linear-gradient(140deg,var(--c),#05070d 140%)}
+.tc .ph img{width:100%;height:100%;object-fit:cover}
+.tc .num{position:absolute;top:22px;left:24px;font:600 11px var(--mono);letter-spacing:.14em;color:#fff;background:rgba(0,0,0,.45);padding:4px 8px;border-radius:6px;z-index:1}
+.tc h3{margin:8px 16px 2px;font:700 18px var(--disp)}.tc p{margin:0 16px;color:var(--mute);font-size:12px}
+.tc .go{position:absolute;bottom:16px;left:16px;font:600 11px var(--mono);color:var(--c);letter-spacing:.12em}
+.tnav{display:flex;gap:10px;justify-content:center}
+.tnav button{width:46px;height:46px;border-radius:50%;border:1px solid var(--edge);background:var(--panel);color:var(--ink);font-size:18px;cursor:pointer}
+.tnav button:hover{border-color:var(--lime);color:var(--lime)}
+#prof{position:fixed;inset:0;background:rgba(2,4,8,.75);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:60;padding:16px}
+#prof.show{display:flex}
+#prof .box{background:linear-gradient(170deg,#0f1729,#080b14);border:1px solid var(--edge);border-radius:22px;max-width:560px;width:100%;padding:26px;max-height:90vh;overflow:auto;animation:pop .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{transform:scale(.92) translateY(20px);opacity:0}}
+#prof .big{width:120px;height:120px;border-radius:24px;background:var(--c);color:#05070d;display:flex;align-items:center;justify-content:center;font:700 44px var(--disp);overflow:hidden;flex:none}
+#prof .big img{width:100%;height:100%;object-fit:cover}
+.tag{display:inline-block;border:1px solid var(--edge);border-radius:8px;padding:3px 10px;margin:3px;font:500 12px var(--mono);color:var(--mute)}
+.upl{display:block;margin-top:14px;padding:18px;border:1px dashed var(--edge);border-radius:14px;text-align:center;cursor:pointer;color:var(--mute);font-size:13px}
+.upl:hover{border-color:var(--lime);color:var(--ink)}.upl input{display:none}
+
+/* ---------- FAQ ---------- */
+.faq details{border-bottom:1px solid var(--edge);padding:18px 4px}
+.faq summary{cursor:pointer;list-style:none;font:600 17px var(--disp);display:flex;justify-content:space-between;gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font:400 24px/1 var(--disp);color:var(--lime);transition:transform .3s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{color:var(--mute);margin:10px 0 0;max-width:780px}
+footer{padding:50px 0 60px;border-top:1px solid var(--edge);margin-top:60px;color:var(--mute);font-size:13px}
+.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+
+/* ---------- Gooey reveal (ported from GooeyTextReveal, without GSAP) ---------- */
+.reveal{filter:url(#goo)}
+.reveal>*{transition:filter 1.2s cubic-bezier(.2,.8,.2,1),opacity 1.2s,transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.reveal:not(.in)>*{filter:blur(.35em);opacity:0;transform:translateY(18px)}
+.reveal.in>*:nth-child(2){transition-delay:.1s}.reveal.in>*:nth-child(3){transition-delay:.2s}
+.fade{opacity:0;transform:translateY(30px);transition:opacity .9s,transform .9s cubic-bezier(.2,.8,.2,1)}.fade.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal:not(.in)>*,.fade{opacity:1;filter:none;transform:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <filter id="threshold"><feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 255 -140"/></filter>
+ <filter id="goo" x="-50%" y="-50%" width="200%" height="200%"><feColorMatrix type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 255 -140"/></filter>
+</svg>
+
+<nav class="spot" id="nav">
+ <span class="light" id="light"></span>
+ <a href="#top" class="on">Home</a><a href="#forecast">Forecast</a><a href="#history" class="hide-sm">History</a>
+ <a href="#duel">Models</a><a href="#pipeline" class="hide-sm">Pipeline</a><a href="#whatif">What-if</a><a href="#team">Team</a>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="top">
+ <div class="aurora"></div>
+ <div class="orb" style="width:420px;height:420px;background:var(--violet);left:-120px;top:30%"></div>
+ <div class="orb" style="width:360px;height:360px;background:var(--cyan);right:-80px;bottom:5%;animation-delay:-6s"></div>
+ <div class="wrap hero-grid">
+  <div>
+   <span class="eyebrow">UWS MSc · IT Project Resource Planning</span>
+   <h1><span class="thin">Sprint data in.</span><span class="morph" id="morph"><span class="on">Forecast demand.</span><span>Staff smarter.</span><span>Rules vs LSTM.</span><span>Ship on time.</span><span>Master delivery.</span></span></h1>
+   <p class="sub">A planning platform that reads sprint velocity and defect trends and predicts how many developers the next three sprints need. It runs a rule-based engine against a deep learning model and tells you which one to trust.</p>
+   <div class="cta"><a class="btn glow" href="#forecast">See live forecast →</a><a class="btn" href="#whatif">Try the what-if planner</a></div>
+  </div>
+  <div class="console fade" id="console">
+   <div class="top"><i></i><i></i><i></i></div>
+   <div class="ttl"><span class="blink"></span>Next sprint · recommended developers</div>
+   <div class="bigN" id="cN">–</div>
+   <div class="mute" id="cWhy" style="font-size:13px">Loading forecast…</div>
+   <div style="margin-top:14px">
+    <div class="row"><span class="mute">Forecast origin</span><b id="cO">–</b></div>
+    <div class="row"><span class="mute">Current team</span><b id="cT">–</b></div>
+    <div class="row"><span class="mute">Model in use</span><b id="cM">–</b></div>
+    <div class="row"><span class="mute">Status</span><span id="cS">–</span></div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<div class="wrap fade">
+ <div class="stats">
+  <div><b data-count="0" id="s1">0</b><span>sprints analysed</span></div>
+  <div><b data-count="0" id="s2">0</b><span>rules MAE, next sprint (devs)</span></div>
+  <div><b data-count="0" id="s3">0</b><span>LSTM MAE, next sprint (devs)</span></div>
+  <div><b data-count="0" id="s4">0</b><span>held-out test sprints</span></div>
+ </div>
+</div>
+
+<!-- FORECAST -->
+<section id="forecast"><div class="wrap">
+ <div class="reveal"><span class="eyebrow">01 · Staffing recommendation</span><h2 class="big">The next three sprints, staffed.</h2>
+ <p class="lede">Each card compares the rule engine and the LSTM for one sprint ahead. Lit figures show how many of the current team the plan needs.</p></div>
+ <div class="horizons" id="hz"></div>
+ <div class="recline fade" id="recline"></div>
+</div></section>
+
+<!-- HISTORY -->
+<section id="history"><div class="wrap">
+ <div class="reveal"><span class="eyebrow">02 · Demand history</span><h2 class="big">Every sprint, on one line.</h2>
+ <p class="lede">Developers needed per sprint against the team actually assigned. Shaded bands mark the chronological train, validation, test and forecast periods, so no future data leaked into training.</p></div>
+ <div class="panel fade">
+  <div class="legend"><span><i style="background:var(--cyan)"></i>demand (developers needed)</span><span><i style="background:var(--pink)"></i>team size</span><span><i style="background:var(--lime)"></i>rules forecast</span><span><i style="background:var(--violet)"></i>LSTM forecast</span></div>
+  <div class="chartbox"><canvas id="chart"></canvas><div id="tip"></div></div>
+ </div>
+</div></section>
+
+<!-- DUEL -->
+<section id="duel"><div class="wrap">
+ <div class="reveal"><span class="eyebrow">03 · Rule-based vs deep learning</span><h2 class="big">Two models enter. One gets trusted.</h2>
+ <p class="lede">Scored on held-out test sprints neither model saw in training. Shorter bars are better. The winner is decided by a Wilcoxon test and a moving-block bootstrap, not by eye.</p></div>
+ <div class="hset" id="hset"><button data-h="1" class="on">+1 sprint</button><button data-h="2">+2</button><button data-h="3">+3</button></div>
+ <div class="duel fade" id="duelBox"></div>
+ <div class="verdict fade" id="verdict"></div>
+</div></section>
+
+<!-- PIPELINE -->
+<section id="pipeline"><div class="wrap">
+ <div class="reveal"><span class="eyebrow">04 · How it works</span><h2 class="big">Five components, one pipeline.</h2>
+ <p class="lede">Each member built one stage. Data flows left to right, and every stage reads the contract file written by the one before it.</p></div>
+ <div class="bento fade" id="bento">
+  <div class="tile t1" style="--acc:var(--cyan)"><div class="who">Component 1 · Data integration</div><h4>Sprint + defect fusion</h4>
+   <p>Sprint records and kc1 defects are linked, then turned into lag, rolling and trend features with a purged chronological split.</p>
+   <div class="formula">demand = remaining_scope / (velocity_per_dev × (1 − rework_share))</div>
+   <div class="flow"><span>sprints.csv</span><span>kc1.csv</span><span>→ features.csv</span><span>3 linkage variants</span></div><div class="n">01</div></div>
+  <div class="tile t2" style="--acc:var(--lime)"><div class="who">Component 2 · Rule engine</div><h4>Six transparent rules</h4><p>R1–R6 tuned on validation only. Every forecast can be explained line by line.</p><div class="n">02</div></div>
+  <div class="tile t3" style="--acc:var(--violet)"><div class="who">Component 3 · Deep learning</div><h4>LSTM ensemble</h4><p>Five seeds, Huber loss, early stopping on validation.</p><div class="n">03</div></div>
+  <div class="tile t4" style="--acc:var(--pink)"><div class="who">Component 4 · Web platform</div><h4>This site</h4><p>FastAPI, live forecasts, what-if planner and team profiles.</p><div class="n">04</div></div>
+  <div class="tile t5" style="--acc:var(--amber)"><div class="who">Component 5 · Evaluation</div><h4>Fair fight</h4><p>MAE, RMSE, MASE, bias, shortfall, plus significance tests.</p><div class="n">05</div></div>
+  <div class="tile t6" style="--acc:var(--cyan)"><div class="who">API</div><h4>Open endpoints</h4><p class="mono" style="font-size:12px">/api/forecast/latest<br>/api/whatif · /api/comparison</p><div class="n">{ }</div></div>
+ </div>
+</div></section>
+
+<!-- WHAT-IF -->
+<section id="whatif"><div class="wrap">
+ <div class="reveal"><span class="eyebrow">05 · What-if planner</span><h2 class="big">Drag the dials. Watch the team change.</h2>
+ <p class="lede">Uses the same demand formula as the pipeline. Results update as you move a slider.</p></div>
+ <div class="wi fade">
+  <div class="panel">
+   <div class="sl"><div class="t"><span>Remaining scope (points)</span><b id="vrs">40</b></div><input type="range" id="rs" min="0" max="200" value="40"></div>
+   <div class="sl"><div class="t"><span>Velocity per developer</span><b id="vvp">8</b></div><input type="range" id="vp" min="1" max="20" step="0.5" value="8"></div>
+   <div class="sl"><div class="t"><span>Rework share (defects)</span><b id="vrw">15%</b></div><input type="range" id="rw" min="0" max="0.6" step="0.01" value="0.15"></div>
+   <div class="sl"><div class="t"><span>Current team size</span><b id="vts">6</b></div><input type="range" id="ts" min="1" max="20" value="6"></div>
+   <div class="sl" style="margin:0"><div class="t"><span>Sprints available</span><b id="vsa">1</b></div><input type="range" id="sa" min="1" max="6" value="1"></div>
+  </div>
+  <div class="glowc" style="--c1:var(--lime);--c2:var(--cyan)"><div class="in out">
+   <div class="ttl mono mute" style="font-size:11px;letter-spacing:.14em">RECOMMENDED DEVELOPERS</div>
+   <div class="bigN" id="wN">–</div>
+   <div class="people" id="wP"></div>
+   <div id="wS" style="margin:8px 0 14px"></div>
+   <div class="row mute" id="wD" style="font-size:14px"></div>
+  </div></div>
+ </div>
+</div></section>
+
+<!-- TEAM -->
+<section id="team"><div class="wrap">
+ <div class="reveal" style="text-align:center"><span class="eyebrow">06 · The team</span><h2 class="big">The people behind each component.</h2>
+ <p class="lede" style="margin-left:auto;margin-right:auto">Click the centre card to open a profile and see that member's work. Use the arrows or your keyboard to browse.</p></div>
+ <div class="stage" id="stage"></div>
+ <div class="tnav"><button id="tp" aria-label="Previous">&#8592;</button><button id="tn" aria-label="Next">&#8594;</button></div>
+</div></section>
+<div id="prof"><div class="box" id="profBox"></div></div>
+
+<!-- FAQ -->
+<section id="faq"><div class="wrap faq">
+ <div class="reveal"><span class="eyebrow">07 · Questions</span><h2 class="big">Before you ask.</h2></div>
+ <details><summary>What does "demand" mean here?</summary><p>The number of developers needed to finish the remaining scope in one sprint, after removing the share of effort lost to rework on defects. It is capped at an outlier ceiling learned from the training period only.</p></details>
+ <details><summary>Why is the rule engine recommended over the LSTM?</summary><p>On held-out test sprints the rules had significantly lower error. The data set is small and demand drifts over time, which favours simple, adaptive rules over a neural network trained on earlier periods. The platform only switches to the LSTM if it is shown to be significantly better.</p></details>
+ <details><summary>How are defects linked to sprints?</summary><p>The kc1 defect data has no dates, so defects are assigned to sprints by a seeded rule. Three linkage variants are produced and compared as a sensitivity check.</p></details>
+ <details><summary>Can I trust these numbers for real staffing?</summary><p>Treat them as decision support. The test set is small, so results are indicative rather than conclusive.</p></details>
+</div></section>
+
+<footer><div class="wrap foot">
+ <div><b style="color:var(--ink);font-family:var(--disp)">Resource Planning Platform</b><br>University of the West of Scotland · MSc group project</div>
+ <div>Visual effects adapted from Vengeance UI (MIT licence).<br>API docs at <a href="/docs">/docs</a></div>
+</div></footer>
+
+<script>
+const $=id=>document.getElementById(id);
+async function j(u,o){const r=await fetch(u,o);if(!r.ok)throw new Error(u+" "+r.status);return r.json()}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const chip=s=>`<span class="chip ${s}">${s}</span>`;
+
+/* animated number (StatsCounter port) */
+function countTo(el,to,dec=0,dur=1400){if(RM){el.textContent=(+to).toFixed(dec);return}
+ const t0=performance.now();const f=t=>{const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,4);el.textContent=(to*e).toFixed(dec);if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+
+/* scroll reveals */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");e.target.dispatchEvent(new Event("shown"));io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll(".reveal,.fade").forEach(el=>io.observe(el));
+
+/* morph text */
+(()=>{const w=[...$("morph").children];let i=0;if(RM)return;setInterval(()=>{w[i].classList.remove("on");i=(i+1)%w.length;w[i].classList.add("on")},2600)})();
+
+/* spotlight nav */
+(()=>{const nav=$("nav"),light=$("light"),links=[...nav.querySelectorAll("a")];
+ const put=a=>{light.style.left=a.offsetLeft+"px";light.style.width=a.offsetWidth+"px"};
+ const act=()=>{let cur=links[0];for(const a of links){const s=document.querySelector(a.getAttribute("href"));if(s&&s.getBoundingClientRect().top<innerHeight*.4)cur=a}
+  links.forEach(a=>a.classList.toggle("on",a===cur));put(cur)};
+ links.forEach(a=>{a.addEventListener("mouseenter",()=>put(a))});nav.addEventListener("mouseleave",act);
+ addEventListener("scroll",act,{passive:true});addEventListener("resize",act);setTimeout(act,100)})();
+
+/* cursor glow on buttons and tiles */
+document.addEventListener("pointermove",e=>{const t=e.target.closest(".btn,.tile");if(!t)return;const r=t.getBoundingClientRect();
+ t.style.setProperty("--mx",(e.clientX-r.left)+"px");t.style.setProperty("--my",(e.clientY-r.top)+"px")});
+
+/* ---------- forecast ---------- */
+let SPR=[],FC=null,SUM=null;
+async function forecast(){
+ FC=await j("/api/forecast/latest");const team=FC.current_team_size,m=FC.recommended_model,R=FC.models.rules||[],L=FC.models.lstm||[];
+ const pick=(FC.models[m]||[])[0];
+ if(pick){countTo($("cN"),pick.recommended_developers);$("cS").innerHTML=chip(pick.status)}
+ $("cWhy").textContent=`for ${FC.sprint_name} + 1, using the ${m==="rules"?"rule-based engine":"LSTM"}`;
+ $("cO").textContent=`${FC.sprint_name} · ${FC.end_date}`;$("cT").textContent=`${team} developers`;$("cM").textContent=m==="rules"?"Rule engine":"LSTM";
+ $("hz").innerHTML=[0,1,2].map(i=>{const r=R[i],l=L[i];if(!r&&!l)return"";const use=(m==="rules"?r:l)||r||l;
+  const ppl=Array.from({length:Math.max(team,use.recommended_developers)},(_,k)=>`<i class="${k<use.recommended_developers?"need":""}"></i>`).join("");
+  return `<div class="glowc hz" style="--c1:${i==0?"var(--lime)":i==1?"var(--cyan)":"var(--violet)"};--c2:var(--pink);animation-delay:-${i*2}s"><div class="in">
+   <div class="lbl">Sprint +${i+1}</div>
+   <div class="duo"><div class="rules"><b data-to="${r?r.recommended_developers:0}">0</b><small>rules${m==="rules"?" · in use":""}</small></div>
+   <div class="lstm"><b data-to="${l?l.recommended_developers:0}">0</b><small>LSTM${m==="lstm"?" · in use":""}</small></div></div>
+   <div class="people">${ppl}</div>
+   <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px"><span class="mute">gap vs team: <b style="color:var(--ink)">${use.gap_vs_current_team>0?"+":""}${use.gap_vs_current_team}</b></span>${chip(use.status)}</div>
+  </div></div>`}).join("");
+ const hz=$("hz");const run=()=>hz.querySelectorAll("b[data-to]").forEach(b=>countTo(b,+b.dataset.to));
+ new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){run();o.disconnect()}},{threshold:.3}).observe(hz);
+ $("recline").innerHTML=`<b style="font-family:var(--disp);font-size:17px">Staffing recommendation</b><span class="mute">After ${esc(FC.sprint_name)}, current team ${team}. Model in use: <b style="color:var(--lime)">${esc(m)}</b>. ${esc(FC.recommendation_reason)}</span>`;
+}
+
+/* ---------- chart ---------- */
+async function chart(){
+ SPR=await j("/api/sprints");const c=$("chart"),tip=$("tip");
+ let fcR={},fcL={};try{for(const s of SPR.filter(s=>s.split==="test"||s.split==="forecast")){const f=await j("/api/forecast/"+s.sprint_index);
+   const r=(f.models.rules||[])[0],l=(f.models.lstm||[])[0];if(r)fcR[s.sprint_index+1]=r.predicted_developers;if(l)fcL[s.sprint_index+1]=l.predicted_developers}}catch(e){}
+ const idx=SPR.map(s=>s.sprint_index);const lastI=Math.max(...idx);
+ const xs=[...idx];for(let k=lastI+1;k<=lastI+1;k++)xs.push(k);
+ let prog=RM?1:0;
+ function draw(hover){const dpr=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;c.width=W*dpr;c.height=H*dpr;const x=c.getContext("2d");x.scale(dpr,dpr);
+  const vals=[...SPR.flatMap(s=>[s.demand,s.team_size]),...Object.values(fcR),...Object.values(fcL)];const max=Math.max(...vals)*1.12;
+  const L=36,B=26,T=14,R=10,x0=Math.min(...xs),x1=Math.max(...xs);const X=i=>L+(i-x0)*(W-L-R)/(x1-x0),Y=v=>T+(H-T-B)*(1-v/max);
+  const bands={train:"rgba(56,225,255,.035)",validation:"rgba(255,181,71,.06)",test:"rgba(166,107,255,.08)",forecast:"rgba(182,255,60,.08)"};
+  let prev=null,st=0;SPR.forEach((s,k)=>{if(s.split!==prev||k===SPR.length-1){if(prev){const e=k===SPR.length-1?X(x1):X(s.sprint_index);x.fillStyle=bands[prev]||"transparent";x.fillRect(st,T,e-st,H-T-B);
+   if(prev!=="purged"){x.fillStyle="#8d9ab3";x.font="600 10px JetBrains Mono";x.fillText(prev.toUpperCase(),st+6,T+12)}}st=X(s.sprint_index);prev=s.split}});
+  x.strokeStyle="rgba(255,255,255,.06)";x.lineWidth=1;x.fillStyle="#8d9ab3";x.font="11px JetBrains Mono";
+  for(let g=0;g<=4;g++){const v=max*g/4,y=Y(v);x.beginPath();x.moveTo(L,y);x.lineTo(W-R,y);x.stroke();x.fillText(v.toFixed(0),4,y+4)}
+  const n=Math.max(2,Math.floor(SPR.length*prog));const part=SPR.slice(0,n);
+  const line=(pts,col,w,dash,fill)=>{if(pts.length<2)return;x.setLineDash(dash||[]);x.beginPath();pts.forEach(([a,b],q)=>q?x.lineTo(X(a),Y(b)):x.moveTo(X(a),Y(b)));
+   if(fill){const g=x.createLinearGradient(0,T,0,H-B);g.addColorStop(0,fill);g.addColorStop(1,"transparent");x.save();x.lineTo(X(pts[pts.length-1][0]),H-B);x.lineTo(X(pts[0][0]),H-B);x.fillStyle=g;x.fill();x.restore();
+    x.beginPath();pts.forEach(([a,b],q)=>q?x.lineTo(X(a),Y(b)):x.moveTo(X(a),Y(b)))}
+   x.strokeStyle=col;x.lineWidth=w;x.shadowColor=col;x.shadowBlur=10;x.stroke();x.shadowBlur=0;x.setLineDash([])};
+  line(part.map(s=>[s.sprint_index,s.team_size]),"#ff4fb0",1.6,[5,4]);
+  line(part.map(s=>[s.sprint_index,s.demand]),"#38e1ff",2.4,null,"rgba(56,225,255,.28)");
+  if(prog>=1){const pr=Object.entries(fcR).map(([a,b])=>[+a,b]).sort((a,b)=>a[0]-b[0]),pl=Object.entries(fcL).map(([a,b])=>[+a,b]).sort((a,b)=>a[0]-b[0]);
+   line(pr,"#b6ff3c",2,[2,3]);line(pl,"#a66bff",2,[2,3]);[[pr,"#b6ff3c"],[pl,"#a66bff"]].forEach(([p,col])=>p.forEach(([a,b])=>{x.fillStyle=col;x.beginPath();x.arc(X(a),Y(b),2.6,0,7);x.fill()}))}
+  if(hover!=null){const s=SPR[hover];const hx=X(s.sprint_index);x.strokeStyle="rgba(255,255,255,.25)";x.beginPath();x.moveTo(hx,T);x.lineTo(hx,H-B);x.stroke();
+   [[s.demand,"#38e1ff"],[s.team_size,"#ff4fb0"]].forEach(([v,col])=>{x.fillStyle=col;x.beginPath();x.arc(hx,Y(v),5,0,7);x.fill()});
+   tip.style.opacity=1;tip.innerHTML=`<b>${esc(s.sprint_name)}</b> <span class="mute">${esc(s.end_date)} · ${esc(s.split)}</span><br>demand <b style="color:var(--cyan)">${s.demand.toFixed(2)}</b> · team <b style="color:var(--pink)">${s.team_size}</b>${fcR[s.sprint_index]!=null?`<br>rules ${fcR[s.sprint_index]} · LSTM ${fcL[s.sprint_index]??"–"}`:""}`;
+   const tx=Math.min(hx+14,W-tip.offsetWidth-4);tip.style.left=tx+"px";tip.style.top=(T+8)+"px"}else tip.style.opacity=0;
+  c._X=X}
+ c.addEventListener("pointermove",e=>{const r=c.getBoundingClientRect(),mx=e.clientX-r.left;let best=0,bd=1e9;SPR.forEach((s,k)=>{const d=Math.abs(c._X(s.sprint_index)-mx);if(d<bd){bd=d;best=k}});draw(best)});
+ c.addEventListener("pointerleave",()=>draw(null));addEventListener("resize",()=>draw(null));
+ const anim=()=>{prog=Math.min(1,prog+.018);draw(null);if(prog<1)requestAnimationFrame(anim)};
+ if(RM)draw(null);else{draw(null);new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){anim();o.disconnect()}},{threshold:.3}).observe(c)}
+ countTo($("s1"),SPR.length);
+}
+
+/* ---------- duel ---------- */
+let H=1;
+function duel(){if(!SUM)return;const get=m=>SUM.metrics.find(r=>r.model===m&&String(r.horizon)===String(H));const r=get("rules"),l=get("lstm"),p=get("persistence");
+ if(!r||!l){$("duelBox").innerHTML='<div class="panel mute">No comparison data yet.</div>';return}
+ const keys=[["MAE","MAE (devs)"],["RMSE","RMSE"],["MASE","MASE"],["under_staffed_share","Under-staffed share"],["mean_shortfall_devs","Mean shortfall (devs)"]];
+ const mx=k=>Math.max(r[k],l[k],p?p[k]:0)||1;const win=r.MAE<=l.MAE?"r":"l";
+ const side=(o,cls,name,sub)=>`<div class="panel fighter ${cls}">${win===cls?'<span class="crown">LOWER ERROR</span>':""}<h3>${name}</h3><div class="mute" style="font-size:13px">${sub}</div>
+  ${keys.map(([k,t])=>`<div class="bar"><div class="t"><span>${t}</span><b class="mono" style="color:var(--ink)">${k==="under_staffed_share"?(o[k]*100).toFixed(0)+"%":o[k].toFixed(2)}</b></div><div class="tr"><i data-w="${(o[k]/mx(k)*100).toFixed(1)}"></i></div></div>`).join("")}</div>`;
+ $("duelBox").innerHTML=side(r,"r","Rule engine","R1–R6 · tuned on validation")+`<div class="vs">VS</div>`+side(l,"l","LSTM","5-seed ensemble · Huber loss");
+ requestAnimationFrame(()=>setTimeout(()=>$("duelBox").querySelectorAll("i[data-w]").forEach(i=>i.style.width=i.dataset.w+"%"),60));
+ const t=(SUM.tests||{}).rules_vs_lstm||{};
+ $("verdict").innerHTML=`<b>Verdict:</b> ${esc(SUM.verdict||"")}${t.wilcoxon_p!=null?` <span class="mono mute" style="font-size:12px">(Wilcoxon p = ${t.wilcoxon_p.toFixed(4)}, 95% CI of MAE gap ${t.ci95_low.toFixed(2)} to ${t.ci95_high.toFixed(2)}, n = ${t.n_sprints})</span>`:""}
+  ${p?`<div class="mute" style="font-size:13px;margin-top:6px">Persistence baseline at +${H}: MAE ${p.MAE.toFixed(2)}</div>`:""}
+  <ul class="caveats">${(SUM.caveats||[]).map(c=>`<li>${esc(c)}</li>`).join("")}</ul>`}
+async function comparison(){SUM=await j("/api/comparison");duel();
+ const g=m=>SUM.metrics.find(r=>r.model===m&&String(r.horizon)==="1");if(g("rules"))countTo($("s2"),g("rules").MAE,2);if(g("lstm"))countTo($("s3"),g("lstm").MAE,2);countTo($("s4"),SUM.test_rows||0)}
+$("hset").onclick=e=>{const b=e.target.closest("button");if(!b)return;H=+b.dataset.h;[...$("hset").children].forEach(x=>x.classList.toggle("on",x===b));duel()};
+
+/* ---------- what-if ---------- */
+let wt;function whatif(){const v={remaining_scope:+$("rs").value,velocity_per_developer:+$("vp").value,rework_share:+$("rw").value,team_size:+$("ts").value,sprints_available:+$("sa").value};
+ $("vrs").textContent=v.remaining_scope;$("vvp").textContent=v.velocity_per_developer;$("vrw").textContent=Math.round(v.rework_share*100)+"%";$("vts").textContent=v.team_size;$("vsa").textContent=v.sprints_available;
+ clearTimeout(wt);wt=setTimeout(async()=>{try{const r=await j("/api/whatif",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(v)});
+  $("wN").textContent=r.recommended_developers;
+  $("wP").innerHTML=Array.from({length:Math.min(40,Math.max(v.team_size,r.recommended_developers))},(_,k)=>`<i class="${k<r.recommended_developers?"need":""}" style="${k>=v.team_size?"outline:1px dashed var(--bad);outline-offset:1px":""}"></i>`).join("");
+  $("wS").innerHTML=chip(r.status)+` <span class="mute" style="font-size:13px;margin-left:8px">gap vs team: <b style="color:var(--ink)">${r.gap_vs_current_team>0?"+":""}${r.gap_vs_current_team}</b></span>`;
+  $("wD").innerHTML=`Exact need: <b class="mono" style="color:var(--ink)">${r.required_developers}</b> developers · with the current team, the scope takes <b class="mono" style="color:var(--ink)">${r.sprints_to_finish_with_current_team}</b> sprints.`}catch(e){$("wD").textContent="Could not calculate: "+e.message}},120)}
+["rs","vp","rw","ts","sa"].forEach(id=>$(id).addEventListener("input",whatif));
+
+/* ---------- team carousel ---------- */
+(function(){let T=[],cur=2;const stage=$("stage");const COL=["#38e1ff","#b6ff3c","#a66bff","#ff4fb0","#ffb547"];
+ const ini=n=>n.split(" ").map(w=>w[0]).slice(0,2).join("");
+ const pic=m=>m.photo?`<img src="${m.photo}?t=${Date.now()}" alt="${esc(m.name)}">`:ini(m.name);
+ function layout(){[...stage.children].forEach((el,i)=>{const d=i-cur,a=Math.abs(d);el.classList.toggle("on",d===0);
+  el.style.transform=`translateX(${d*(innerWidth<640?150:210)}px) translateZ(${-a*160}px) rotateY(${-d*35}deg) scale(${d===0?1.06:1})`;
+  el.style.opacity=a>2?0:1-a*.22;el.style.filter=a?`brightness(${1-a*.2})`:"none";el.style.zIndex=10-a;el.style.pointerEvents=a>2?"none":"auto"})}
+ function render(){stage.innerHTML=T.map((m,i)=>`<div class="tc" data-i="${i}" style="--c:${COL[i%5]}"><span class="num">0${m.id}</span><div class="ph">${pic(m)}</div><h3>${esc(m.name)}</h3><p>${esc(m.component)}</p><div class="go">OPEN PROFILE →</div></div>`).join("");layout()}
+ function open(i){const m=T[i],c=COL[i%5];const b=$("profBox");b.style.setProperty("--c",c);
+  b.innerHTML=`<div style="display:flex;gap:18px;align-items:center"><div class="big" style="--c:${c}">${pic(m)}</div><div><div class="mono" style="font-size:11px;letter-spacing:.14em;color:${c}">COMPONENT ${m.id}</div><h2 style="margin:4px 0;font:700 26px var(--disp)">${esc(m.name)}</h2><div class="mute">${esc(m.component)}</div></div></div>
+  <p style="margin:18px 0 10px">${esc(m.work)}</p><div>${m.outputs.map(o=>`<span class="tag">${esc(o)}</span>`).join("")}</div>
+  <label class="upl">Upload headshot (JPEG/PNG, max 2 MB)<br><span style="font-size:12px">Passport-style photo only, not an ID document. By uploading you agree to it being shown on this site.</span><input type="file" id="pf" accept="image/jpeg,image/png"></label>
+  <div id="pm" class="mute" style="font-size:13px;margin-top:8px"></div>
+  <div style="display:flex;gap:10px;margin-top:14px"><button class="btn" id="pc">Close</button><button class="btn" id="pr" style="color:var(--bad)">Remove photo</button></div>`;
+  $("prof").classList.add("show");$("pc").onclick=close;
+  $("pf").onchange=async e=>{const f=e.target.files[0];if(!f)return;$("pm").textContent="Uploading…";const r=await fetch(`/api/team/${m.id}/photo`,{method:"POST",body:f});let jj={};try{jj=await r.json()}catch(_){}
+   $("pm").textContent=r.ok?"Uploaded.":(jj.detail||"Upload failed");if(r.ok){await load();open(i)}};
+  $("pr").onclick=async()=>{await fetch(`/api/team/${m.id}/photo`,{method:"DELETE"});await load();open(i)}}
+ function close(){$("prof").classList.remove("show")}
+ $("prof").onclick=e=>{if(e.target.id==="prof")close()};
+ stage.onclick=e=>{const c=e.target.closest(".tc");if(!c)return;const i=+c.dataset.i;if(i===cur)open(i);else{cur=i;layout()}};
+ const go=d=>{cur=(cur+d+T.length)%T.length;layout()};$("tp").onclick=()=>go(-1);$("tn").onclick=()=>go(1);
+ document.addEventListener("keydown",e=>{if($("prof").classList.contains("show")){if(e.key==="Escape")close();return}
+  const r=stage.getBoundingClientRect();if(r.top>innerHeight||r.bottom<0)return;if(e.key==="ArrowLeft")go(-1);if(e.key==="ArrowRight")go(1)});
+ addEventListener("resize",layout);
+ async function load(){T=await j("/api/team");render()}load()})();
+
+forecast().catch(e=>{$("cWhy").textContent="Forecast unavailable: "+e.message});
+chart().catch(e=>console.error(e));comparison().catch(e=>console.error(e));whatif();
+</script>
+</body>
+</html>
